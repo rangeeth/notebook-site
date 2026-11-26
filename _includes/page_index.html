@@ -1,0 +1,125 @@
+{%- comment -%}
+  "On this page" index. Built in the browser from the page's own headings
+  (h2–h4 inside .main-content), so it needs no markup in the notes and
+  picks up new entries automatically. Included once from footer_custom.html.
+
+  - Wide screens (>= 96rem): a sticky rail in the free space to the right
+    of the content.
+  - Narrower screens: the same list in a slide-in drawer, opened from the
+    "Topics" button above the back-to-top button.
+  - The entry currently being read is highlighted while scrolling.
+  - Pages with fewer than 5 headings get no index.
+{%- endcomment -%}
+
+<nav id="page-index" class="page-index" aria-label="On this page" hidden>
+  <div class="page-index-head">
+    <span class="page-index-title">On this page</span>
+    <button type="button" class="page-index-close" aria-label="Close index">&times;</button>
+  </div>
+  <div class="page-index-list"></div>
+</nav>
+<div id="page-index-backdrop" class="page-index-backdrop" hidden></div>
+
+<script>
+  (function () {
+    var content = document.querySelector('.main-content');
+    var nav = document.getElementById('page-index');
+    var backdrop = document.getElementById('page-index-backdrop');
+    if (!content || !nav) return;
+
+    var heads = [];
+    content.querySelectorAll('h2[id], h3[id], h4[id]').forEach(function (h) {
+      if (h.classList.contains('no_toc')) return;
+      var label = h.cloneNode(true);
+      label.querySelectorAll('.anchor-heading, svg').forEach(function (n) { n.remove(); });
+      var text = label.textContent.replace(/\s+/g, ' ').trim();
+      if (!text || /^table of contents$/i.test(text)) return;
+      heads.push({ el: h, id: h.id, text: text, level: parseInt(h.tagName.charAt(1), 10) });
+    });
+    if (heads.length < 5) return;
+
+    // A heading is a "group" when the next one is deeper (e.g. a month with
+    // entries under it); indentation follows the chain of enclosing groups.
+    var list = nav.querySelector('.page-index-list');
+    var links = {};
+    var stack = [];
+    heads.forEach(function (h, i) {
+      while (stack.length && stack[stack.length - 1] >= h.level) stack.pop();
+      var isGroup = i + 1 < heads.length && heads[i + 1].level > h.level;
+      var li = document.createElement('div');
+      li.className = 'page-index-item depth-' + Math.min(stack.length, 3) +
+        (isGroup ? ' is-group' : '');
+      if (isGroup) stack.push(h.level);
+      var a = document.createElement('a');
+      a.className = 'page-index-link';
+      a.href = '#' + h.id;
+      a.textContent = h.text;
+      li.appendChild(a);
+      list.appendChild(li);
+      links[h.id] = a;
+    });
+    nav.hidden = false;
+    document.body.classList.add('has-page-index');
+
+    // --- Drawer toggle (narrow screens) --------------------------------
+    var group = document.querySelector('.scroll-fab-group');
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'scroll-fab index-fab is-visible';
+    toggle.setAttribute('aria-label', 'Show topics');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    if (group) group.insertBefore(toggle, group.firstChild);
+
+    function setOpen(open) {
+      nav.classList.toggle('is-open', open);
+      backdrop.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    toggle.addEventListener('click', function () { setOpen(!nav.classList.contains('is-open')); });
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    nav.querySelector('.page-index-close').addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    list.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setOpen(false);
+    });
+
+    // --- Scroll spy -----------------------------------------------------
+    var current = null;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var offset = 110; // clear the sticky header
+      var active = heads[0];
+      for (var i = 0; i < heads.length; i++) {
+        if (heads[i].el.getBoundingClientRect().top - offset <= 0) active = heads[i];
+        else break;
+      }
+      // At the very bottom, the last heading may never reach the offset.
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+        active = heads[heads.length - 1];
+      }
+      if (!active || active.id === current) return;
+      if (current && links[current]) {
+        links[current].classList.remove('is-active');
+        links[current].removeAttribute('aria-current');
+      }
+      current = active.id;
+      var a = links[current];
+      a.classList.add('is-active');
+      a.setAttribute('aria-current', 'true');
+
+      // Keep the active link in view inside the index, without moving the page.
+      var box = list.getBoundingClientRect();
+      var r = a.getBoundingClientRect();
+      if (r.top < box.top + 24) list.scrollTop -= box.top + 24 - r.top;
+      else if (r.bottom > box.bottom - 24) list.scrollTop += r.bottom - (box.bottom - 24);
+    }
+    function onScroll() {
+      if (!ticking) { ticking = true; window.setTimeout(update, 60); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  })();
+</script>

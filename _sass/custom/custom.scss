@@ -286,3 +286,157 @@ code,
 
 // Build version (see nav_footer_custom.html) is rendered via the theme's
 // own .site-footer / mobile-footer treatment — no custom styling needed.
+
+// "On this page" index (see _includes/page_index.html). Wide screens get a
+// sticky rail in the free space right of the content; narrower screens get
+// the same list as a slide-in drawer opened by the "Topics" button.
+.page-index {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(21rem, 88vw);
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  background: $body-background-color;
+  border-left: 1px solid $border-color;
+  box-shadow: -8px 0 24px rgba(20, 22, 31, 0.12);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  font-size: 0.8rem;
+  line-height: 1.35;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.is-open {
+    transform: translateX(0);
+  }
+}
+
+.page-index-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  background: rgba(20, 22, 31, 0.35);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.page-index-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem 0.5rem;
+}
+
+.page-index-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $search-result-preview-color;
+}
+
+.page-index-close {
+  background: none;
+  border: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: $body-text-color;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+
+.page-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.5rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+
+.page-index-item {
+  margin: 0;
+  padding: 0;
+
+  a {
+    display: block;
+    padding: 0.28rem 0.6rem;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    color: $body-text-color;
+    text-decoration: none;
+
+    &:hover {
+      background: $sidebar-color;
+    }
+
+    &.is-active {
+      color: $link-color;
+      font-weight: 600;
+      background: $sidebar-color;
+      border-left-color: $link-color;
+    }
+  }
+
+  &.is-group a {
+    margin-top: 0.5rem;
+    font-weight: 700;
+    color: $body-heading-color;
+  }
+
+  &.is-group a.is-active {
+    color: $link-color;
+  }
+
+  &.depth-1 a {
+    padding-left: 1.3rem;
+  }
+
+  &.depth-2 a {
+    padding-left: 2rem;
+  }
+
+  &.depth-3 a {
+    padding-left: 2.7rem;
+  }
+}
+
+.index-fab {
+  opacity: 1;
+}
+
+// Wide screens: a fixed rail in the right-hand margin, below the header.
+@media (min-width: 96rem) {
+  .page-index {
+    top: 4.5rem;
+    right: 1rem;
+    bottom: 6rem;
+    width: min(18rem, calc((100vw - 66.5rem) / 2 - 2rem));
+    transform: none;
+    border: 1px solid $border-color;
+    border-radius: 12px;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .page-index-close,
+  .index-fab,
+  .page-index-backdrop {
+    display: none !important;
+  }
+}
+
+@media print {
+  .page-index,
+  .page-index-backdrop,
+  .index-fab {
+    display: none !important;
+  }
+}

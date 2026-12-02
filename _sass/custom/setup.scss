@@ -1,0 +1,8 @@
+// Runs before any color scheme is loaded (Just the Docs' own hook). Gives the
+// extra tokens used by custom.scss a default, so that every stylesheet the
+// theme builds — including its stock "light" and "dark" ones — compiles. The
+// "slate" and "night" schemes override these values.
+$muted-color: #6b7280 !default;
+$tint-color: #eef1fc !default;
+$shadow-color: #14161f !default;
+$backdrop-color: rgba(20, 22, 31, 0.35) !default;

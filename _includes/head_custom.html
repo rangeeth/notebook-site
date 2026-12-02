@@ -5,3 +5,52 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📓</text></svg>">
 
 <meta name="theme-color" content="#3454d1">
+
+{%- comment -%}
+  Light/dark theme. Just the Docs compiles one stylesheet per color scheme:
+  the default one (site.color_scheme = slate, light) and
+  assets/css/just-the-docs-night.css (the dark one). This runs in <head>,
+  before first paint, and points the theme's stylesheet link at the right
+  file: the visitor's saved choice, else the operating system's preference.
+  The toggle button in footer_custom.html calls window.setSiteTheme().
+{%- endcomment -%}
+<script>
+  (function () {
+    var KEY = 'notebook-theme';
+    var base = '{{ "/assets/css/just-the-docs-" | relative_url }}';
+    var root = document.documentElement;
+    var metaColor = document.querySelector('meta[name="theme-color"]');
+
+    function stored() {
+      try { var v = localStorage.getItem(KEY); return v === 'night' || v === 'light' ? v : null; }
+      catch (e) { return null; }
+    }
+    function preferred() {
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'night' : 'light';
+    }
+    function apply(theme) {
+      var link = document.querySelector('link[rel="stylesheet"]');
+      var file = base + (theme === 'night' ? 'night' : 'default') + '.css';
+      if (link && link.getAttribute('href') !== file) {
+        // Keep the page dark while the other stylesheet loads (no white flash).
+        if (theme === 'night') {
+          root.style.backgroundColor = '#14161f';
+          link.addEventListener('load', function () { root.style.backgroundColor = ''; }, { once: true });
+        }
+        link.setAttribute('href', file);
+      }
+      root.setAttribute('data-theme', theme);
+      if (metaColor) metaColor.setAttribute('content', theme === 'night' ? '#14161f' : '#3454d1');
+    }
+
+    window.setSiteTheme = function (theme, remember) {
+      apply(theme);
+      if (remember) { try { localStorage.setItem(KEY, theme); } catch (e) {} }
+    };
+    window.getSiteTheme = function () {
+      return root.getAttribute('data-theme') || 'light';
+    };
+    apply(stored() || preferred());
+  })();
+</script>

@@ -1,0 +1,36 @@
+// "night" — the dark counterpart of the "slate" scheme. Selected at runtime
+// by the theme toggle (see _includes/head_custom.html, footer_custom.html);
+// compiled via assets/css/just-the-docs-night.scss. Like every scheme it is
+// layered on top of the theme's light defaults.
+
+$color-scheme: dark;
+
+$body-background-color: #14161f;
+$sidebar-color: #1a1d29;
+$search-background-color: #1a1d29;
+$table-background-color: #1a1d29;
+$code-background-color: #0d1117;
+$code-linenumber-color: #e6edf3;
+$feedback-color: #1f2330;
+
+$border-color: #2d3242;
+$border-color-dark: #3a4054;
+
+$body-text-color: #c9cdd8;
+$body-heading-color: #f1f3f8;
+$body-text-color-dark: #f1f3f8;
+
+$link-color: #8aa4ff;
+$nav-child-link-color: #b4b9c7;
+$search-result-preview-color: #9aa1b2;
+
+$btn-primary-color: #5b7cff;
+$base-button-color: #1a1d29;
+
+// Extra tokens used by _sass/custom/custom.scss
+$muted-color: #9aa1b2;
+$tint-color: #232a4d;
+$shadow-color: #000000;
+$backdrop-color: rgba(0, 0, 0, 0.55);
+
+@import "./vendor/accessible-pygments/github-dark";

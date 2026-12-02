@@ -5,6 +5,10 @@
 {%- endcomment -%}
 
 <div class="scroll-fab-group">
+  <button id="theme-toggle-btn" class="scroll-fab theme-fab is-visible" aria-label="Switch to dark theme" aria-pressed="false" title="Switch theme" type="button">
+    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
   <button id="scroll-top-btn" class="scroll-fab" aria-label="Back to top" type="button">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-7 7M12 5l7 7M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
@@ -14,6 +18,25 @@
 </div>
 
 {% include page_index.html %}
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle-btn');
+    if (!btn || !window.setSiteTheme) return;
+
+    function sync() {
+      var night = window.getSiteTheme() === 'night';
+      btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+      btn.setAttribute('aria-label', night ? 'Switch to light theme' : 'Switch to dark theme');
+      btn.title = night ? 'Switch to light theme' : 'Switch to dark theme';
+    }
+    btn.addEventListener('click', function () {
+      window.setSiteTheme(window.getSiteTheme() === 'night' ? 'light' : 'night', true);
+      sync();
+    });
+    sync();
+  })();
+</script>
 
 <script>
   (function () {

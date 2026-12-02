@@ -433,7 +433,9 @@ html[data-theme="night"] .theme-fab .icon-sun {
   .page-index {
     top: 4.5rem;
     right: 1rem;
-    bottom: 6rem;
+    // Stop above the floating button stack (theme toggle + back-to-top +
+    // skip-to-bottom, about 10.7rem tall from the bottom edge).
+    bottom: 11.5rem;
     width: #{"min(18rem, calc((100vw - 66.5rem) / 2 - 2rem))"};
     transform: none;
     border: 1px solid $border-color;
